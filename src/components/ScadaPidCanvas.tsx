@@ -1020,10 +1020,10 @@ export const ScadaPidCanvas: React.FC<ScadaPidCanvasProps> = ({
 
         {/* PIT22101 / PIT22104 hydrocyclone inlet pressure (tapped directly on cyclone feed riser pipe) */}
         <g
-          onClick={() => onSelectTag(csId)}
+          onClick={() => onSelectTag(is1 ? 'PIC22101' : 'PIC22104')}
           className="cursor-pointer"
           role="button"
-          aria-label={`Pression hydrocyclone ${m.cycloneTag} (${m.pitTag})`}
+          aria-label={`Pression hydrocyclone ${m.cycloneTag} (${m.pitTag}) — ouvrir régulateur PID ${m.picCyclone.tag}`}
         >
           <path d="M 886 205 L 906 205" fill="none" stroke={colors.muted} strokeWidth={1.3} strokeDasharray="3 2" />
           <circle cx={906} cy={205} r={3} fill={colors.panelBg} stroke={colors.equipStroke} strokeWidth={1.2} />

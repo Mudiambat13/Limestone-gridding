@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Play, Square, RotateCcw, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { X, Play, Square, RotateCcw, AlertTriangle, CheckCircle2, SlidersHorizontal } from 'lucide-react';
 import { MillTrainState, PIDController, PlantState, SelectedTagId } from '../simulation/types';
 
 interface FaceplateDrawerProps {
@@ -7,6 +7,8 @@ interface FaceplateDrawerProps {
   selectedTag: SelectedTagId;
   onClose: () => void;
   onUpdate: (mutator: (draft: PlantState) => void, logTag?: string, logAction?: string) => void;
+  onOpenPidPanel?: () => void;
+  onSelectTag?: (tag: SelectedTagId) => void;
 }
 
 const RangeRow: React.FC<{
@@ -51,6 +53,8 @@ export const FaceplateDrawer: React.FC<FaceplateDrawerProps> = ({
   selectedTag,
   onClose,
   onUpdate,
+  onOpenPidPanel,
+  onSelectTag,
 }) => {
   if (!selectedTag) return null;
 
@@ -65,13 +69,14 @@ export const FaceplateDrawer: React.FC<FaceplateDrawerProps> = ({
     selectedTag === 'SFC1';
 
   const isTrain2 =
-    selectedTag.endsWith('102') && selectedTag !== 'PP102' ||
+    (selectedTag.endsWith('102') && selectedTag !== 'PP102') ||
     selectedTag.endsWith('102A') ||
     selectedTag.endsWith('102B') ||
     selectedTag === 'WIC22111' ||
     selectedTag === 'FIC22150' ||
     selectedTag === 'FIC22130' ||
     selectedTag === 'LIC22150' ||
+    selectedTag === 'PIC22104' ||
     selectedTag === 'PP104' ||
     selectedTag === 'SFC2';
 
@@ -82,8 +87,20 @@ export const FaceplateDrawer: React.FC<FaceplateDrawerProps> = ({
   const renderPidPanel = (
     pid: PIDController,
     getRef: (d: PlantState) => PIDController,
-    onManualOp: (d: PlantState, val: number) => void
-  ) => (
+    onManualOp: (d: PlantState, val: number) => void,
+    onModeChange?: (d: PlantState, mode: 'AUTO' | 'MAN') => void
+  ) => {
+    const isDensity = pid.unit === 't/m³';
+    const isPressure = pid.unit === 'kPa';
+    const kpMax = isDensity ? 80 : isPressure ? 4 : 20;
+    const kpStep = isPressure ? 0.05 : isDensity ? 0.5 : 0.1;
+    const kiMax = isDensity ? 5 : isPressure ? 0.8 : 3;
+    const kiStep = isPressure ? 0.01 : isDensity ? 0.05 : 0.02;
+    const kdMax = isDensity ? 6 : isPressure ? 1.5 : 2;
+    const kdStep = isPressure ? 0.02 : isDensity ? 0.05 : 0.02;
+    const tiEq = pid.ki > 0.001 ? `${(pid.kp / pid.ki).toFixed(1)} s` : '∞';
+
+    return (
     <div className="space-y-4">
       <div className="grid grid-cols-3 gap-2">
         <div className="p-2.5 rounded border border-[var(--scada-border)] bg-[var(--scada-surface)]">
@@ -111,6 +128,7 @@ export const FaceplateDrawer: React.FC<FaceplateDrawerProps> = ({
               onUpdate(
                 (d) => {
                   getRef(d).mode = m;
+                  onModeChange?.(d, m);
                 },
                 pid.tag,
                 `Mode basculé en ${m}`
@@ -135,7 +153,7 @@ export const FaceplateDrawer: React.FC<FaceplateDrawerProps> = ({
         unit={pid.unit}
         min={pid.minSp}
         max={pid.maxSp}
-        step={pid.unit === 't/m³' ? 0.01 : 0.1}
+        step={pid.unit === 't/m³' ? 0.01 : isPressure ? 1 : 0.1}
         onChange={(v) =>
           onUpdate((d) => {
             getRef(d).sp = v;
@@ -161,36 +179,66 @@ export const FaceplateDrawer: React.FC<FaceplateDrawerProps> = ({
       />
 
       <div className="pt-2 border-t border-[var(--scada-border)] space-y-3">
-        <div className="text-xs font-semibold text-[var(--scada-ink)]">Réglage PID (Boucle fermée)</div>
+        <div className="flex items-center justify-between gap-2">
+          <div className="text-xs font-semibold text-[var(--scada-ink)]">Réglage PID (Kp, Ki, Kd)</div>
+          <span className="text-[10px] font-mono text-[var(--scada-ink-muted)]">Ti éq. {tiEq}</span>
+        </div>
         <RangeRow
           label="Gain proportionnel (Kp)"
           value={pid.kp}
           unit=""
-          min={0.2}
-          max={pid.unit === 't/m³' ? 80 : 12}
-          step={0.2}
+          min={0}
+          max={kpMax}
+          step={kpStep}
           onChange={(v) =>
             onUpdate((d) => {
-              getRef(d).kp = v;
+              const ref = getRef(d);
+              ref.kp = v;
+              ref.ti = ref.ki > 0.001 ? v / ref.ki : 999;
             })
           }
         />
         <RangeRow
-          label="Temps intégral (Ti)"
-          value={pid.ti}
-          unit="s"
-          min={3}
-          max={60}
-          step={1}
+          label="Gain intégral (Ki)"
+          value={pid.ki}
+          unit="1/s"
+          min={0}
+          max={kiMax}
+          step={kiStep}
           onChange={(v) =>
             onUpdate((d) => {
-              getRef(d).ti = v;
+              const ref = getRef(d);
+              ref.ki = v;
+              ref.ti = v > 0.001 ? ref.kp / v : 999;
             })
           }
         />
+        <RangeRow
+          label="Gain dérivé (Kd)"
+          value={pid.kd}
+          unit="s"
+          min={0}
+          max={kdMax}
+          step={kdStep}
+          onChange={(v) =>
+            onUpdate((d) => {
+              getRef(d).kd = v;
+            })
+          }
+        />
+        {onOpenPidPanel && (pid.tag.startsWith('FIC') || pid.tag.startsWith('PIC')) && (
+          <button
+            onClick={onOpenPidPanel}
+            className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium rounded border border-[var(--scada-border)] bg-[var(--scada-surface)] text-[var(--scada-ink)] hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer transition-colors"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            Ouvrir le panneau PID complet
+          </button>
+        )}
       </div>
     </div>
-  );
+    );
+  };
 
   let title = '';
   let subtitle = '';
@@ -262,12 +310,43 @@ export const FaceplateDrawer: React.FC<FaceplateDrawerProps> = ({
           (d, val) => {
             d.mills[millIdx].pumpVfdPct = val;
             d.mills[millIdx].pumpSpeedPct = val;
+          },
+          (d, mode) => {
+            if (mode === 'AUTO') d.mills[millIdx].picCyclone.mode = 'MAN';
           }
         )}
         <div className="pt-2 border-t border-[var(--scada-border)]">
           <MetricRow label="Marge NPSH pompe" value={`${mill.physics.pumpNpshMarginM.toFixed(2)} m`} />
           <MetricRow label={`Pression cyclone ${mill.cycloneTag} (${mill.pitTag})`} value={`${mill.pitKpa.toFixed(1)} kPa`} />
           <MetricRow label="Concentration pulpe" value={`${mill.physics.hopperSolidsPct.toFixed(1)} %`} />
+        </div>
+      </div>
+    );
+  } else if (selectedTag === 'PIC22101' || selectedTag === 'PIC22104') {
+    title = mill.picCyclone.tag;
+    subtitle = `Pression cyclone ${mill.cycloneTag} (${mill.pitTag}) → ${mill.pumpTag}`;
+    content = (
+      <div className="space-y-4">
+        {renderPidPanel(
+          mill.picCyclone,
+          (d) => d.mills[millIdx].picCyclone,
+          (d, val) => {
+            d.mills[millIdx].pumpVfdPct = val;
+            d.mills[millIdx].pumpSpeedPct = val;
+          },
+          (d, mode) => {
+            if (mode === 'AUTO') d.mills[millIdx].licHopper.mode = 'MAN';
+          }
+        )}
+        <div className="pt-2 border-t border-[var(--scada-border)]">
+          <MetricRow label={`Vitesse pompe ${mill.pumpTag}`} value={`${mill.pumpSpeedPct.toFixed(0)} %`} />
+          <MetricRow label="Maille de coupure d50c" value={`${mill.physics.cutSizeD50Um.toFixed(0)} µm`} />
+          <MetricRow label="Charge circulante" value={`${mill.physics.circulatingLoadPct.toFixed(0)} %`} />
+          <p className="text-[11px] text-[var(--scada-ink-muted)] pt-1.5">
+            Passer <span className="font-mono font-semibold">{mill.picCyclone.tag}</span> en AUTO bascule automatiquement{' '}
+            <span className="font-mono font-semibold">{mill.licHopper.tag}</span> en MAN pour éviter tout conflit sur la pompe{' '}
+            <span className="font-mono font-semibold">{mill.pumpTag}</span>.
+          </p>
         </div>
       </div>
     );
@@ -522,6 +601,7 @@ export const FaceplateDrawer: React.FC<FaceplateDrawerProps> = ({
           onChange={(v) =>
             onUpdate((d) => {
               d.mills[millIdx].licHopper.mode = 'MAN';
+              d.mills[millIdx].picCyclone.mode = 'MAN';
               d.mills[millIdx].pumpSpeedPct = v;
               d.mills[millIdx].pumpVfdPct = v;
             }, mill.pumpTag, `Vitesse pompe à ${v} %`)
@@ -549,6 +629,15 @@ export const FaceplateDrawer: React.FC<FaceplateDrawerProps> = ({
         <MetricRow label="Surverse (solides)" value={`${mill.physics.overflowSolidsTh.toFixed(2)} t/h`} />
         <MetricRow label="Densité surverse" value={`${mill.physics.overflowDensityTm3.toFixed(2)} t/m³`} />
         <MetricRow label="Bypass d'eau Rf" value={`${(mill.physics.waterBypassRf * 100).toFixed(0)} %`} />
+        {onSelectTag && (
+          <button
+            onClick={() => onSelectTag(mill.id === 1 ? 'PIC22101' : 'PIC22104')}
+            className="w-full inline-flex items-center justify-center gap-1.5 py-2 text-xs font-medium rounded border border-[var(--scada-border)] bg-[var(--scada-surface)] text-[var(--scada-ink)] hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            Régler la pression ({mill.picCyclone.tag})
+          </button>
+        )}
         <button
           onClick={() =>
             onUpdate(

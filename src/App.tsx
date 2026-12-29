@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Eye, EyeOff, Moon, Pause, Play, Sun } from 'lucide-react';
+import { Eye, EyeOff, Moon, Pause, Play, SlidersHorizontal, Sun } from 'lucide-react';
 import { AlarmsView } from './components/AlarmsView';
 import { FaceplateDrawer } from './components/FaceplateDrawer';
 import { OperationsView } from './components/OperationsView';
 import { PhysicsView } from './components/PhysicsView';
+import { PidTuningPanel } from './components/PidTuningPanel';
 import { ScadaPidCanvas } from './components/ScadaPidCanvas';
 import { TrendsView } from './components/TrendsView';
 import { createScenarioState, formatClock } from './simulation/initialState';
@@ -32,6 +33,7 @@ export default function App() {
     }
   });
   const [selectedTag, setSelectedTag] = useState<SelectedTagId>(null);
+  const [pidPanelOpen, setPidPanelOpen] = useState(false);
   const [state, setState] = useState<PlantState>(() => seedInitialTrends(createScenarioState('photo')));
 
   // Sync Tailwind v4 dark class on <html>
@@ -75,6 +77,7 @@ export default function App() {
               ficPw: { ...prev.mills[0].ficPw },
               ficDil: { ...prev.mills[0].ficDil },
               licHopper: { ...prev.mills[0].licHopper },
+              picCyclone: { ...prev.mills[0].picCyclone },
               motorA: { ...prev.mills[0].motorA },
               motorB: { ...prev.mills[0].motorB },
               faults: { ...prev.mills[0].faults },
@@ -87,6 +90,7 @@ export default function App() {
               ficPw: { ...prev.mills[1].ficPw },
               ficDil: { ...prev.mills[1].ficDil },
               licHopper: { ...prev.mills[1].licHopper },
+              picCyclone: { ...prev.mills[1].picCyclone },
               motorA: { ...prev.mills[1].motorA },
               motorB: { ...prev.mills[1].motorB },
               faults: { ...prev.mills[1].faults },
@@ -144,8 +148,28 @@ export default function App() {
     setState((prev) => ({
       ...prev,
       mills: [
-        { ...prev.mills[0], yesterdayTotalT: prev.mills[0].todayTotalT, todayTotalT: 0, energyTotalKwh: 0 },
-        { ...prev.mills[1], yesterdayTotalT: prev.mills[1].todayTotalT, todayTotalT: 0, energyTotalKwh: 0 },
+        {
+          ...prev.mills[0],
+          yesterdayTotalT: prev.mills[0].todayTotalT,
+          todayTotalT: 0,
+          energyTotalKwh: 0,
+          pumpEnergyTotalKwh: 0,
+          runHoursToday: 0,
+          downtimeHoursToday: 0,
+          rawWaterPwTotalM3: 0,
+          rawWaterDilTotalM3: 0,
+        },
+        {
+          ...prev.mills[1],
+          yesterdayTotalT: prev.mills[1].todayTotalT,
+          todayTotalT: 0,
+          energyTotalKwh: 0,
+          pumpEnergyTotalKwh: 0,
+          runHoursToday: 0,
+          downtimeHoursToday: 0,
+          rawWaterPwTotalM3: 0,
+          rawWaterDilTotalM3: 0,
+        },
       ],
       events: [
         { id: `ev-shift-${Date.now()}`, timestamp: formatClock(), area: 'Lime Plant', tag: 'WQI', action: 'Clôture de poste : totaux transférés vers Hier et remis à zéro' },
@@ -263,6 +287,14 @@ export default function App() {
               {critCount > 0 ? `✖ ${critCount} crit.` : `▲ ${state.alarms.length} alerte`}
             </button>
           )}
+
+          <button
+            onClick={() => setPidPanelOpen(true)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-blue-600/50 bg-blue-600/10 text-blue-700 dark:text-blue-300 hover:bg-blue-600/20 font-medium cursor-pointer whitespace-nowrap"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            Réglage PID
+          </button>
 
           <button
             onClick={() => setShowTags((s) => !s)}
@@ -406,6 +438,7 @@ export default function App() {
             state={state}
             onUpdate={handleUpdate}
             onApplyScenario={handleApplyScenario}
+            onResetTotals={handleResetTotals}
           />
         )}
       </main>
@@ -415,6 +448,19 @@ export default function App() {
         state={state}
         selectedTag={selectedTag}
         onClose={() => setSelectedTag(null)}
+        onUpdate={handleUpdate}
+        onOpenPidPanel={() => {
+          setSelectedTag(null);
+          setPidPanelOpen(true);
+        }}
+        onSelectTag={setSelectedTag}
+      />
+
+      {/* Slide-out PID Tuning Panel (FIC valves & Hydrocyclone PIC loops) */}
+      <PidTuningPanel
+        open={pidPanelOpen}
+        state={state}
+        onClose={() => setPidPanelOpen(false)}
         onUpdate={handleUpdate}
       />
     </div>

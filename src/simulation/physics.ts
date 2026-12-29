@@ -23,25 +23,83 @@ function approach(current: number, target: number, rate: number): number {
 }
 
 /**
- * Pure PID controller update (ISA standard positional + anti-windup).
- * When in MAN mode, tracks output so switching to AUTO is bumpless.
+ * Full parallel PID controller update (Kp, Ki, Kd) with anti-windup and
+ * low-pass filtered derivative. Tracks output cleanly in MAN for bumpless transfer.
  */
 function updatePid(pid: PIDController, dt: number, errorOverride?: number): number {
+  const error = errorOverride ?? pid.sp - pid.pv;
   if (pid.mode !== 'AUTO') {
     pid.integral = 0;
+    pid.derivative = 0;
+    pid.prevError = error;
     return pid.op;
   }
-  const error = errorOverride ?? pid.sp - pid.pv;
   const pTerm = pid.kp * error;
-  const nextIntegral = pid.integral + (pid.kp / Math.max(1, pid.ti)) * error * dt;
-  const rawOp = pTerm + nextIntegral;
+  const nextIntegral = pid.integral + pid.ki * error * dt;
+  const rawDeriv = dt > 0.001 ? (error - pid.prevError) / dt : 0;
+  // First-order derivative filter (alpha=0.35) to reject measurement spikes
+  pid.derivative = pid.derivative * 0.65 + rawDeriv * 0.35;
+  const dTerm = pid.kd * pid.derivative;
+
+  const rawOp = pTerm + nextIntegral + dTerm;
   const clamped = clamp(rawOp, pid.minOp, pid.maxOp);
   // Anti-windup
   if (clamped === rawOp || Math.sign(error) !== Math.sign(rawOp - clamped)) {
     pid.integral = clamp(nextIntegral, pid.minOp - 50, pid.maxOp + 50);
   }
+  pid.prevError = error;
+  pid.ti = pid.ki > 0.001 ? pid.kp / pid.ki : 999;
   pid.op = clamped;
   return pid.op;
+}
+
+export interface PidStepPoint {
+  t: number;
+  pvPct: number; // normalized 0..150% of unit step
+  opPct: number;
+}
+
+/**
+ * Simulates a unit-step closed-loop response for a first-order-plus-lag process
+ * using the live Kp, Ki, Kd gains — ideal for real-time tuning preview.
+ */
+export function simulatePidStepResponse(
+  kp: number,
+  ki: number,
+  kd: number,
+  processGain: number,
+  tauSec: number,
+  totalSec = 30
+): { points: PidStepPoint[]; overshootPct: number; settlingSec: number } {
+  const dt = 0.25;
+  let pv = 0;
+  let integral = 0;
+  let prevErr = 1;
+  let deriv = 0;
+  const points: PidStepPoint[] = [];
+  let maxPv = 0;
+  let lastOutside = 0;
+  for (let t = 0; t <= totalSec; t += dt) {
+    const err = 1 - pv;
+    integral = clamp(integral + ki * err * dt, -20, 20);
+    const rawD = (err - prevErr) / dt;
+    deriv = deriv * 0.65 + rawD * 0.35;
+    prevErr = err;
+    const op = clamp(kp * err + integral + kd * deriv, 0, 12);
+    // First-order process dynamics
+    const dPv = ((processGain * op - pv) / Math.max(0.6, tauSec)) * dt;
+    pv = clamp(pv + dPv, 0, 1.8);
+    if (pv > maxPv) maxPv = pv;
+    if (Math.abs(pv - 1) > 0.05) lastOutside = t;
+    if (Math.round(t * 4) % 2 === 0) {
+      points.push({ t, pvPct: pv * 100, opPct: (op / 12) * 100 });
+    }
+  }
+  return {
+    points,
+    overshootPct: Math.max(0, (maxPv - 1) * 100),
+    settlingSec: lastOutside,
+  };
 }
 
 /**
@@ -435,17 +493,28 @@ function stepSingleMill(
   const dilWaterM3h = mill.ficDil.pv;
 
   // Discharge hopper & cyclone feed pump (22PP101 / 22PP104)
+  // Either PIC22101/PIC22104 (cyclone pressure loop) OR LIC22050/LIC22150 (hopper level loop) drives pump VFD
+  mill.picCyclone.pv = mill.pitKpa;
   if (mill.pumpRunning && mill.fslOk) {
-    if (mill.licHopper.mode === 'AUTO') {
+    if (mill.picCyclone.mode === 'AUTO') {
+      const out = updatePid(mill.picCyclone, dt);
+      mill.pumpVfdPct = out;
+      mill.pumpSpeedPct = approach(mill.pumpSpeedPct, clamp(out, 20, 100), dt * 1.4);
+      mill.licHopper.op = mill.pumpSpeedPct;
+    } else if (mill.licHopper.mode === 'AUTO') {
       // Reverse acting PID for hopper level control (higher level -> faster pump)
       const levelErr = mill.licHopper.pv - mill.licHopper.sp;
       const out = updatePid(mill.licHopper, dt, levelErr);
       mill.pumpVfdPct = out;
       mill.pumpSpeedPct = approach(mill.pumpSpeedPct, clamp(out, 20, 100), dt * 1.0);
+      mill.picCyclone.op = mill.pumpSpeedPct;
+    } else {
+      mill.picCyclone.op = mill.pumpSpeedPct;
     }
   } else if (!mill.pumpRunning) {
     mill.pumpSpeedPct = approach(mill.pumpSpeedPct, 0, dt * 1.8);
     mill.pumpVfdPct = approach(mill.pumpVfdPct, 0, dt * 1.8);
+    mill.picCyclone.op = mill.pumpSpeedPct;
   }
 
   // Hydrocyclone circulating load ratio (depends on cyclone plug fault & pressure)
@@ -545,9 +614,18 @@ function stepSingleMill(
   const rawP80 = computeBondP80(specificEnergyKwhT * grindEff, params.oreBondWi, params.feedF80Um);
   const productP80Um = mill.faults.cyclonePlugged ? rawP80 * 1.48 : rawP80;
 
-  // Integrate totalizers (t and kWh)
+  // Integrate totalizers (t, kWh, Raw Water m³, operating/downtime hours)
   mill.todayTotalT += (freshSolidsTh * dt) / 3600;
   mill.energyTotalKwh += (mill.totalPowerKw * dt) / 3600;
+  mill.pumpEnergyTotalKwh += ((pumpPowerKw / 0.9) * dt) / 3600; // 90% motor electrical eff.
+  mill.rawWaterPwTotalM3 += (pwWaterM3h * dt) / 3600;
+  mill.rawWaterDilTotalM3 += (dilWaterM3h * dt) / 3600;
+  const isMillOperating = (mill.motorA.running || mill.motorB.running) && mill.totalPowerKw > 5;
+  if (isMillOperating) {
+    mill.runHoursToday += dt / 3600;
+  } else {
+    mill.downtimeHoursToday += dt / 3600;
+  }
 
   // Steel balls & liner wear model (g/t ore ground):
   // Increases with ore Bond Wi, dilute slurry (<60% solids -> direct metal-to-metal impact), and centrifuging
@@ -690,8 +768,8 @@ export function stepPlant(prev: PlantState, rawDt: number): PlantState {
     ...prev,
     simTimeSec: prev.simTimeSec + dt,
     mills: [
-      { ...prev.mills[0], wic: { ...prev.mills[0].wic }, ficPw: { ...prev.mills[0].ficPw }, ficDil: { ...prev.mills[0].ficDil }, licHopper: { ...prev.mills[0].licHopper }, motorA: { ...prev.mills[0].motorA }, motorB: { ...prev.mills[0].motorB }, faults: { ...prev.mills[0].faults }, physics: { ...prev.mills[0].physics } },
-      { ...prev.mills[1], wic: { ...prev.mills[1].wic }, ficPw: { ...prev.mills[1].ficPw }, ficDil: { ...prev.mills[1].ficDil }, licHopper: { ...prev.mills[1].licHopper }, motorA: { ...prev.mills[1].motorA }, motorB: { ...prev.mills[1].motorB }, faults: { ...prev.mills[1].faults }, physics: { ...prev.mills[1].physics } },
+      { ...prev.mills[0], wic: { ...prev.mills[0].wic }, ficPw: { ...prev.mills[0].ficPw }, ficDil: { ...prev.mills[0].ficDil }, licHopper: { ...prev.mills[0].licHopper }, picCyclone: { ...prev.mills[0].picCyclone }, motorA: { ...prev.mills[0].motorA }, motorB: { ...prev.mills[0].motorB }, faults: { ...prev.mills[0].faults }, wear: { ...prev.mills[0].wear }, physics: { ...prev.mills[0].physics } },
+      { ...prev.mills[1], wic: { ...prev.mills[1].wic }, ficPw: { ...prev.mills[1].ficPw }, ficDil: { ...prev.mills[1].ficDil }, licHopper: { ...prev.mills[1].licHopper }, picCyclone: { ...prev.mills[1].picCyclone }, motorA: { ...prev.mills[1].motorA }, motorB: { ...prev.mills[1].motorB }, faults: { ...prev.mills[1].faults }, wear: { ...prev.mills[1].wear }, physics: { ...prev.mills[1].physics } },
     ],
     common: {
       ...prev.common,

@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Download, Play, Printer, RotateCcw, Wrench, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, Play, RotateCcw, Wrench, AlertTriangle } from 'lucide-react';
 import { PlantState, ScenarioId } from '../simulation/types';
+import { ShiftReportCard } from './ShiftReportCard';
 
 interface OperationsViewProps {
   state: PlantState;
   onUpdate: (mutator: (draft: PlantState) => void, logTag?: string, logAction?: string) => void;
   onApplyScenario: (scenario: ScenarioId) => void;
+  onResetTotals?: () => void;
 }
 
 interface TrainingExercise {
@@ -72,7 +74,7 @@ const EXERCISES: TrainingExercise[] = [
   },
 ];
 
-export const OperationsView: React.FC<OperationsViewProps> = ({ state, onUpdate }) => {
+export const OperationsView: React.FC<OperationsViewProps> = ({ state, onUpdate, onResetTotals }) => {
   const [activeExId, setActiveExId] = useState<string | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [completedTimes, setCompletedTimes] = useState<Record<string, number>>(() => {
@@ -82,29 +84,6 @@ export const OperationsView: React.FC<OperationsViewProps> = ({ state, onUpdate 
       return {};
     }
   });
-  const [shiftTeam, setShiftTeam] = useState(() => {
-    try {
-      return localStorage.getItem('lg-shift-team') || 'Quart A · Jour';
-    } catch {
-      return 'Quart A · Jour';
-    }
-  });
-  const [shiftNotes, setShiftNotes] = useState(() => {
-    try {
-      return localStorage.getItem('lg-shift-notes') || 'RAS au démarrage. Vérifier appoint boulets sur 22-ML-102 en fin de poste.';
-    } catch {
-      return '';
-    }
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('lg-shift-team', shiftTeam);
-      localStorage.setItem('lg-shift-notes', shiftNotes);
-    } catch {
-      // ignore storage quota
-    }
-  }, [shiftTeam, shiftNotes]);
 
   const activeEx = EXERCISES.find((e) => e.id === activeExId) ?? null;
   const exSolved = activeEx ? activeEx.check(state) : false;
@@ -219,34 +198,6 @@ export const OperationsView: React.FC<OperationsViewProps> = ({ state, onUpdate 
       'OPTIM',
       'Application du réglage énergétique optimal sur les deux broyeurs'
     );
-  };
-
-  const exportShiftReportCsv = () => {
-    const m1 = state.mills[0];
-    const m2 = state.mills[1];
-    const c = state.common;
-    const rows = [
-      ['Paramètre', '22-ML-101', '22-ML-102'],
-      ['Quart', shiftTeam, ''],
-      ['Tonnage jour (t)', m1.todayTotalT.toFixed(1), m2.todayTotalT.toFixed(1)],
-      ['Tonnage hier (t)', m1.yesterdayTotalT.toFixed(1), m2.yesterdayTotalT.toFixed(1)],
-      ['Énergie cumulée (kWh)', m1.energyTotalKwh.toFixed(0), m2.energyTotalKwh.toFixed(0)],
-      ['Énergie spécifique (kWh/t)', m1.physics.specificEnergyKwhT.toFixed(2), m2.physics.specificEnergyKwhT.toFixed(2)],
-      ['Granulométrie P80 (µm)', m1.physics.productP80Um.toFixed(0), m2.physics.productP80Um.toFixed(0)],
-      ['Taux usure boulets (g/t)', m1.wear.ballWearRateGt.toFixed(0), m2.wear.ballWearRateGt.toFixed(0)],
-      ['Acier consommé (kg)', m1.wear.ballsConsumedKg.toFixed(1), m2.wear.ballsConsumedKg.toFixed(1)],
-      ['Usure blindage (%)', m1.wear.linerWearPct.toFixed(1), m2.wear.linerWearPct.toFixed(1)],
-      ['Densité sortie 22-TK-101 (t/m3)', c.dit22175Tm3.toFixed(2), ''],
-      ['Niveau cuve LI22170 (%)', c.tankLevelPct.toFixed(1), ''],
-      ['Notes de passation', `"${shiftNotes.replace(/"/g, '""')}"`, ''],
-    ];
-    const blob = new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `rapport_quart_broyage_${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
   };
 
   const ds = state.common.downstream;
@@ -476,54 +427,8 @@ export const OperationsView: React.FC<OperationsViewProps> = ({ state, onUpdate 
         </div>
       </div>
 
-      {/* 5. Passation de quart & Rapport exportable */}
-      <div className="p-4 rounded-lg border border-[var(--scada-border)] bg-[var(--scada-panel)] space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 className="text-sm font-semibold text-[var(--scada-ink)]">Passation de quart &amp; rapport</h3>
-            <p className="text-xs text-[var(--scada-ink-muted)]">Consignes d’équipe enregistrées localement et export synthétique CSV / impression.</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={exportShiftReportCsv}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded border border-[var(--scada-border)] bg-[var(--scada-surface)] hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer whitespace-nowrap"
-            >
-              <Download className="w-3.5 h-3.5" /> Rapport CSV
-            </button>
-            <button
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded border border-[var(--scada-border)] bg-[var(--scada-surface)] hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer whitespace-nowrap"
-            >
-              <Printer className="w-3.5 h-3.5" /> Imprimer
-            </button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div className="space-y-1">
-            <label className="text-[var(--scada-ink-muted)]">Équipe / Quart</label>
-            <select
-              value={shiftTeam}
-              onChange={(e) => setShiftTeam(e.target.value)}
-              className="w-full px-2.5 py-2 rounded border border-[var(--scada-border)] bg-[var(--scada-surface)] text-[var(--scada-ink)]"
-            >
-              <option>Quart A · Jour</option>
-              <option>Quart B · Après-midi</option>
-              <option>Quart C · Nuit</option>
-            </select>
-          </div>
-          <div className="md:col-span-2 space-y-1">
-            <label className="text-[var(--scada-ink-muted)]">Notes de passation &amp; arrêts</label>
-            <textarea
-              rows={2}
-              value={shiftNotes}
-              onChange={(e) => setShiftNotes(e.target.value)}
-              className="w-full px-2.5 py-2 rounded border border-[var(--scada-border)] bg-[var(--scada-surface)] text-[var(--scada-ink)] resize-y"
-              placeholder="Consignes pour le quart suivant, maintenance prévue, anomalies observées..."
-            />
-          </div>
-        </div>
-      </div>
+      {/* 5. Générateur de rapport de shift automatisé */}
+      <ShiftReportCard state={state} onUpdate={onUpdate} onResetTotals={onResetTotals} />
     </div>
   );
 };

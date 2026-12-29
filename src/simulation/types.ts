@@ -13,8 +13,12 @@ export interface PIDController {
   sp: number;
   op: number;
   kp: number;
-  ti: number; // integral time in seconds
+  ki: number;        // integral gain (1/s)
+  kd: number;        // derivative gain (s)
+  ti: number;        // integral time equivalent Kp / Ki (s)
   integral: number;
+  prevError: number;
+  derivative: number;
   minSp: number;
   maxSp: number;
   minOp: number;
@@ -112,6 +116,11 @@ export interface MillTrainState {
   todayTotalT: number;
   yesterdayTotalT: number;
   energyTotalKwh: number;
+  pumpEnergyTotalKwh: number;
+  runHoursToday: number;       // operating hours accumulated this shift
+  downtimeHoursToday: number;  // stopped hours accumulated this shift
+  rawWaterPwTotalM3: number;   // cumulative Raw Water to Pre-Wetter
+  rawWaterDilTotalM3: number;  // cumulative Raw Water to discharge Hopper
   millBallsChargePct: number; // Jb (%)
 
   // Pre-wetter
@@ -129,6 +138,7 @@ export interface MillTrainState {
 
   // Discharge hopper & cyclone feed pump
   licHopper: PIDController;
+  picCyclone: PIDController; // PIC22101 / PIC22104 regulating cyclone inlet pressure via pump VFD
   pumpRunning: boolean;
   pumpMode: ControlMode;
   pumpSpeedPct: number;
@@ -255,8 +265,8 @@ export interface TrendPoint {
 }
 
 export type SelectedTagId =
-  | 'ML101' | 'ML101A' | 'ML101B' | 'FE101' | 'WIC22011' | 'FIC22050' | 'FIC22030' | 'LIC22050' | 'PP101' | 'CS101' | 'SFC1'
-  | 'ML102' | 'ML102A' | 'ML102B' | 'FE102' | 'WIC22111' | 'FIC22150' | 'FIC22130' | 'LIC22150' | 'PP104' | 'CS102' | 'SFC2'
+  | 'ML101' | 'ML101A' | 'ML101B' | 'FE101' | 'WIC22011' | 'FIC22050' | 'FIC22030' | 'LIC22050' | 'PIC22101' | 'PP101' | 'CS101' | 'SFC1'
+  | 'ML102' | 'ML102A' | 'ML102B' | 'FE102' | 'WIC22111' | 'FIC22150' | 'FIC22130' | 'LIC22150' | 'PIC22104' | 'PP104' | 'CS102' | 'SFC2'
   | 'DV22170' | 'TK101' | 'AG101' | 'PP103' | 'PP102' | 'DIC22175'
   | null;
 
