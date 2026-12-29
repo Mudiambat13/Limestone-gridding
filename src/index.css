@@ -1,0 +1,104 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --scada-canvas: #dfe3e8;
+  --scada-surface: #f2f4f7;
+  --scada-panel: #ffffff;
+  --scada-border: #bcc5d0;
+  --scada-border-strong: #8b98a8;
+  --scada-ink: #141a21;
+  --scada-ink-muted: #4c5968;
+  --pipe-ore: #5f6368;
+  --pipe-water: #1d6fa5;
+  --pipe-slurry: #8c5a2b;
+  --pipe-overflow: #3b6f8c;
+  --pipe-reagent: #6b7280;
+}
+
+.dark {
+  color-scheme: dark;
+  --scada-canvas: #0d1219;
+  --scada-surface: #141c27;
+  --scada-panel: #1a2433;
+  --scada-border: #2a374b;
+  --scada-border-strong: #415570;
+  --scada-ink: #e7edf5;
+  --scada-ink-muted: #93a5bc;
+  --pipe-ore: #9aa5b1;
+  --pipe-water: #38bdf8;
+  --pipe-slurry: #c2854d;
+  --pipe-overflow: #60a5fa;
+  --pipe-reagent: #94a3b8;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--scada-canvas);
+  color: var(--scada-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes scada-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes scada-flow-rev {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 24;
+  }
+}
+
+@keyframes scada-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-flow,
+  .anim-spin {
+    animation: none !important;
+  }
+}
+
+/* Custom hairline scrollbars suited for dense industrial consoles */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.55);
+}

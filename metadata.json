@@ -1,0 +1,6 @@
+{
+  "name": "Broyage Calcaire · 22-ML-101 & 22-ML-102",
+  "description": "Simulateur et supervision DCS/SCADA interactif pour deux broyeurs à boulets (22-ML-101 et 22-ML-102), hydrocyclones, pompes pulpe et cuve de stockage avec modèle physique complet.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
