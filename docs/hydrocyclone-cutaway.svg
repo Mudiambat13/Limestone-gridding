@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 270" width="820" height="270" role="img" aria-label="Coupe interne de l'hydrocyclone 22-CS-101 et 22-CS-102">
+  <defs>
+    <marker id="c-water" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,0 L7,3.5 L0,7 z" fill="#0284c7"/>
+    </marker>
+    <marker id="c-slurry" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,0 L7,3.5 L0,7 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="820" height="270" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="24" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#0f172a">
+    Coupe interne — Hydrocyclone de classification (22-CS-101 / 22-CS-102)
+  </text>
+
+  <!-- Overflow pipe (Vortex Finder) -->
+  <rect x="192" y="42" width="38" height="58" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <line x1="211" y1="84" x2="211" y2="36" stroke="#0284c7" stroke-width="2.6" marker-end="url(#c-water)"/>
+  <text x="242" y="54" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0284c7">Surverse (Overflow)</text>
+  <text x="242" y="68" font-family="system-ui, sans-serif" font-size="10" fill="#475569">Fines &lt; d50c → 22-TK-101</text>
+
+  <!-- Cyclone body -->
+  <path d="M 140 76 L 282 76 L 282 124 L 226 226 L 196 226 L 140 124 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/>
+
+  <!-- Tangential feed inlet -->
+  <rect x="64" y="82" width="76" height="26" fill="#fef3c7" stroke="#334155" stroke-width="1.8"/>
+  <line x1="28" y1="95" x2="132" y2="95" stroke="#b45309" stroke-width="2.8" marker-end="url(#c-slurry)"/>
+  <text x="28" y="66" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">Alimentation pulpe</text>
+  <text x="28" y="78" font-family="ui-monospace, monospace" font-size="9" fill="#475569">22PP101 / 22PP104</text>
+
+  <!-- PIT pressure tap -->
+  <line x1="98" y1="108" x2="98" y2="134" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3 2"/>
+  <rect x="44" y="134" width="108" height="26" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="98" y="151" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#0f172a">PIT22101 / 104</text>
+
+  <!-- Outer descending spiral (coarse) -->
+  <path d="M 146 100 C 254 104, 272 118, 211 130 C 150 140, 170 158, 244 166 C 224 186, 188 198, 211 218"
+        fill="none" stroke="#b45309" stroke-width="2.4" stroke-dasharray="6 3"/>
+
+  <!-- Inner ascending spiral (fines) -->
+  <path d="M 211 196 C 196 176, 226 158, 211 140 C 196 122, 222 108, 211 88"
+        fill="none" stroke="#0284c7" stroke-width="2.4"/>
+
+  <!-- Underflow / Apex -->
+  <line x1="211" y1="226" x2="211" y2="256" stroke="#b45309" stroke-width="3.2" marker-end="url(#c-slurry)"/>
+  <text x="242" y="236" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#b45309">Sous-verse (Apex)</text>
+  <text x="242" y="250" font-family="system-ui, sans-serif" font-size="10" fill="#475569">Gros &gt; d50c → retour broyeur</text>
+
+  <!-- Right-hand explanation cards -->
+  <g transform="translate(420, 56)">
+    <rect x="0" y="0" width="374" height="58" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+    <text x="14" y="21" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#0284c7">1. Pression d’entrée (PIT22101 / PIT22104)</text>
+    <text x="14" y="39" font-family="system-ui, sans-serif" font-size="10.5" fill="#334155">Zone cible 80–120 kPa. Une pression plus forte abaisse d50c</text>
+    <text x="14" y="51" font-family="system-ui, sans-serif" font-size="10.5" fill="#334155">et affine le produit final (régulée par PIC22101 / PIC22104).</text>
+
+    <rect x="0" y="70" width="374" height="58" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+    <text x="14" y="91" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">2. Dilution Raw Water (FV22030 / FV22130)</text>
+    <text x="14" y="109" font-family="system-ui, sans-serif" font-size="10.5" fill="#334155">Injectée dans le hopper 22-HP-103/104 pour réduire la</text>
+    <text x="14" y="121" font-family="system-ui, sans-serif" font-size="10.5" fill="#334155">viscosité et améliorer la netteté de coupure Plitt d50c.</text>
+
+    <rect x="0" y="140" width="374" height="58" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.3"/>
+    <text x="14" y="161" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#92400e">3. Colmatage apex (cordage)</text>
+    <text x="14" y="179" font-family="system-ui, sans-serif" font-size="10.5" fill="#78350f">Fait monter la pression PIT, le bypass d’eau Rf (→ 34 %)</text>
+    <text x="14" y="191" font-family="system-ui, sans-serif" font-size="10.5" fill="#78350f">et dégrade fortement la granulométrie P80 (+48 %).</text>
+  </g>
+</svg>

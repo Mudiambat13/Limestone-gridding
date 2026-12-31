@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 230" width="900" height="230" role="img" aria-label="Architecture de la boucle PID parallèle Kp Ki Kd">
+  <defs>
+    <marker id="p-water" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,0 L7,3.5 L0,7 z" fill="#0284c7"/>
+    </marker>
+    <marker id="p-ctrl" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,0 L7,3.5 L0,7 z" fill="#d97706"/>
+    </marker>
+    <marker id="p-slurry" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,0 L7,3.5 L0,7 z" fill="#b45309"/>
+    </marker>
+    <marker id="p-dark" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="900" height="230" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="24" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#0f172a">
+    Boucle de régulation PID parallèle — u(t) = Kp·e(t) + Ki·∫e(t)dt + Kd·de(t)/dt
+  </text>
+
+  <!-- SP input -->
+  <line x1="28" y1="108" x2="88" y2="108" stroke="#0284c7" stroke-width="2.4" marker-end="url(#p-water)"/>
+  <text x="28" y="98" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0284c7">SP</text>
+
+  <!-- Summing junction -->
+  <circle cx="110" cy="108" r="19" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <text x="110" y="113" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Σ</text>
+  <text x="95" y="94" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#059669">+</text>
+  <text x="119" y="135" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#dc2626">−</text>
+
+  <!-- Error -->
+  <line x1="129" y1="108" x2="176" y2="108" stroke="#334155" stroke-width="1.8"/>
+  <text x="152" y="98" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#475569">e(t)</text>
+
+  <!-- Split -->
+  <line x1="176" y1="60" x2="176" y2="156" stroke="#334155" stroke-width="1.6"/>
+  <line x1="176" y1="60" x2="212" y2="60" stroke="#334155" stroke-width="1.6" marker-end="url(#p-dark)"/>
+  <line x1="176" y1="108" x2="212" y2="108" stroke="#334155" stroke-width="1.6" marker-end="url(#p-dark)"/>
+  <line x1="176" y1="156" x2="212" y2="156" stroke="#334155" stroke-width="1.6" marker-end="url(#p-dark)"/>
+
+  <!-- P, I, D blocks -->
+  <rect x="216" y="44" width="122" height="32" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+  <text x="277" y="64" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#065f46">Kp · e(t)</text>
+
+  <rect x="216" y="92" width="122" height="32" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="277" y="112" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#075985">Ki · ∫ e(t) dt</text>
+
+  <rect x="216" y="140" width="122" height="32" rx="5" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+  <text x="277" y="160" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#92400e">Kd · de/dt (α=0.35)</text>
+
+  <!-- Merge -->
+  <line x1="338" y1="60" x2="368" y2="60" stroke="#334155" stroke-width="1.6"/>
+  <line x1="338" y1="108" x2="368" y2="108" stroke="#334155" stroke-width="1.6"/>
+  <line x1="338" y1="156" x2="368" y2="156" stroke="#334155" stroke-width="1.6"/>
+  <line x1="368" y1="60" x2="368" y2="156" stroke="#334155" stroke-width="1.6"/>
+  <line x1="368" y1="108" x2="404" y2="108" stroke="#d97706" stroke-width="2.2" marker-end="url(#p-ctrl)"/>
+
+  <!-- Anti-windup -->
+  <rect x="408" y="84" width="104" height="48" rx="5" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+  <text x="460" y="105" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">Anti-windup</text>
+  <text x="460" y="120" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#64748b">OP [0..100 %]</text>
+
+  <line x1="512" y1="108" x2="548" y2="108" stroke="#d97706" stroke-width="2.2" marker-end="url(#p-ctrl)"/>
+  <text x="530" y="99" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#d97706">OP</text>
+
+  <!-- Actuator -->
+  <rect x="552" y="84" width="128" height="48" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+  <text x="616" y="105" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">Actionneur</text>
+  <text x="616" y="120" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#475569">FV / VFD pompe</text>
+
+  <line x1="680" y1="108" x2="714" y2="108" stroke="#b45309" stroke-width="2.4" marker-end="url(#p-slurry)"/>
+
+  <!-- Process -->
+  <rect x="718" y="84" width="118" height="48" rx="5" fill="#fef3c7" stroke="#1e293b" stroke-width="1.8"/>
+  <text x="777" y="105" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">Procédé</text>
+  <text x="777" y="120" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" fill="#475569">Débit / Pression</text>
+
+  <!-- PV feedback -->
+  <line x1="836" y1="108" x2="880" y2="108" stroke="#0284c7" stroke-width="2.4" marker-end="url(#p-water)"/>
+  <text x="866" y="98" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#0284c7">PV</text>
+  <path d="M 852 108 L 852 196 L 110 196 L 110 130" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#p-water)"/>
+  <text x="480" y="190" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#0284c7">
+    Boucle fermée : FI22050/150 · FI22030/130 · PIT22101/104 · LI22050/150 · WI22011/111 · DIT22175
+  </text>
+  <text x="480" y="216" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" fill="#475569">
+    Exclusion mutuelle automatique : activer PIC22101/104 en AUTO bascule LIC22050/150 en MAN (et inversement).
+  </text>
+</svg>

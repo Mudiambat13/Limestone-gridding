@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 320" width="1000" height="320" role="img" aria-label="Schéma de procédé simplifié — Section 22 Broyage Calcaire">
+  <defs>
+    <marker id="arr-ore" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#78716c"/>
+    </marker>
+    <marker id="arr-water" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-slurry" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#b45309"/>
+    </marker>
+    <marker id="arr-ctrl" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,0 L7,3.5 L0,7 z" fill="#d97706"/>
+    </marker>
+  </defs>
+
+  <!-- Background card (readable on both light & dark GitHub themes) -->
+  <rect x="0" y="0" width="1000" height="320" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="24" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#0f172a">
+    Schéma de procédé simplifié (PFD) — Section 22 · Broyage Calcaire (22-ML-101 &amp; 22-ML-102)
+  </text>
+
+  <!-- Raw Water header -->
+  <line x1="158" y1="58" x2="542" y2="58" stroke="#0284c7" stroke-width="3.2"/>
+  <text x="148" y="62" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#0284c7">Raw Water</text>
+
+  <!-- Branch 1: Pre-Wetter -->
+  <line x1="232" y1="58" x2="232" y2="136" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-water)"/>
+  <rect x="194" y="82" width="76" height="24" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="232" y="98" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0f172a">FV22050/150</text>
+  <text x="278" y="97" font-family="ui-monospace, monospace" font-size="9" fill="#d97706">← FIC22050/150</text>
+
+  <!-- Branch 2: Discharge Hopper -->
+  <line x1="542" y1="58" x2="542" y2="140" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-water)"/>
+  <rect x="504" y="82" width="76" height="24" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="542" y="98" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0f172a">FV22030/130</text>
+  <text x="588" y="97" font-family="ui-monospace, monospace" font-size="9" fill="#d97706">← FIC22030/130</text>
+
+  <!-- Limestone feed hopper -->
+  <rect x="24" y="142" width="102" height="50" rx="5" fill="#e7e5e4" stroke="#475569" stroke-width="1.6"/>
+  <text x="75" y="164" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Calcaire (FEL)</text>
+  <text x="75" y="180" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#475569">22-HP-101/102</text>
+
+  <line x1="126" y1="167" x2="180" y2="167" stroke="#78716c" stroke-width="2.8" marker-end="url(#arr-ore)"/>
+  <text x="153" y="157" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#475569">WI / 22FE</text>
+
+  <!-- Pre-Wetter -->
+  <polygon points="184,142 280,142 262,192 202,192" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+  <text x="232" y="164" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Pre-Wetter</text>
+  <text x="232" y="180" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" fill="#64748b">LAH22031/131</text>
+
+  <line x1="272" y1="167" x2="314" y2="167" stroke="#b45309" stroke-width="3" marker-end="url(#arr-slurry)"/>
+
+  <!-- Ball Mill -->
+  <rect x="318" y="130" width="144" height="74" rx="7" fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/>
+  <text x="390" y="156" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Broyeur à boulets</text>
+  <text x="390" y="173" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#475569">22-ML-101 / 102</text>
+  <text x="390" y="190" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" font-weight="600" fill="#059669">Bi-moteur A+B · 600 V</text>
+
+  <!-- Mill -> Hopper -->
+  <line x1="462" y1="167" x2="498" y2="167" stroke="#b45309" stroke-width="3" marker-end="url(#arr-slurry)"/>
+
+  <!-- Discharge Hopper -->
+  <polygon points="502,142 582,142 568,196 516,196" fill="#fef3c7" stroke="#334155" stroke-width="1.6"/>
+  <text x="542" y="165" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Hopper</text>
+  <text x="542" y="180" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" fill="#475569">22-HP-103/104</text>
+
+  <!-- Hopper -> Pump -->
+  <line x1="576" y1="175" x2="618" y2="175" stroke="#b45309" stroke-width="3" marker-end="url(#arr-slurry)"/>
+  <circle cx="640" cy="175" r="20" fill="#059669" stroke="#1e293b" stroke-width="1.8"/>
+  <text x="640" y="179" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#ffffff">PP</text>
+  <text x="640" y="209" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#475569">22PP101/104</text>
+
+  <!-- Pump -> Cyclone riser with PIT -->
+  <path d="M 660 175 L 700 175 L 700 124 L 724 124" fill="none" stroke="#b45309" stroke-width="3" marker-end="url(#arr-slurry)"/>
+  <rect x="656" y="128" width="60" height="22" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="686" y="143" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700" fill="#0f172a">PIT22101</text>
+  <path d="M 686 150 L 686 162 L 660 162" fill="none" stroke="#d97706" stroke-width="1.5" stroke-dasharray="3 2" marker-end="url(#arr-ctrl)"/>
+
+  <!-- Hydrocyclone -->
+  <polygon points="728,110 788,110 767,188 749,188" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <text x="758" y="138" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#0f172a">Cyclone</text>
+  <text x="758" y="152" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" fill="#475569">22-CS-101/2</text>
+
+  <!-- Underflow recirculation -->
+  <path d="M 758 188 L 758 248 L 390 248 L 390 208" fill="none" stroke="#b45309" stroke-width="2.5" stroke-dasharray="7 4" marker-end="url(#arr-slurry)"/>
+  <rect x="494" y="236" width="166" height="22" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="1.1"/>
+  <text x="577" y="250" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#92400e">Sous-verse (gros grains recyclés)</text>
+
+  <!-- Overflow -> 22-TK-101 -->
+  <path d="M 758 110 L 758 80 L 842 80 L 842 138" fill="none" stroke="#b45309" stroke-width="3" marker-end="url(#arr-slurry)"/>
+  <text x="800" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#92400e">Surverse (fines)</text>
+  <rect x="818" y="96" width="48" height="18" rx="3" fill="#ffffff" stroke="#475569" stroke-width="1.1"/>
+  <text x="842" y="108" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8" font-weight="700" fill="#0f172a">DV22170</text>
+
+  <!-- Storage Tank 22-TK-101 -->
+  <rect x="818" y="142" width="94" height="72" rx="5" fill="#fef3c7" stroke="#1e293b" stroke-width="2"/>
+  <text x="865" y="169" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0f172a">22-TK-101</text>
+  <text x="865" y="185" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#475569">22-AG-101</text>
+  <text x="865" y="201" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#dc2626">DIT22175</text>
+
+  <!-- Outflow -->
+  <line x1="912" y1="178" x2="974" y2="178" stroke="#b45309" stroke-width="3" marker-end="url(#arr-slurry)"/>
+  <text x="944" y="166" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#0f172a">22PP102</text>
+  <text x="944" y="196" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" fill="#475569">LIC20420</text>
+
+  <!-- Legend -->
+  <g transform="translate(24, 286)" font-family="system-ui, sans-serif" font-size="10.5" fill="#334155">
+    <line x1="0" y1="5" x2="26" y2="5" stroke="#78716c" stroke-width="2.8"/>
+    <text x="34" y="9">Calcaire solide</text>
+
+    <line x1="142" y1="5" x2="168" y2="5" stroke="#0284c7" stroke-width="2.8"/>
+    <text x="176" y="9">Raw Water (pré-mouilleur + hopper)</text>
+
+    <line x1="396" y1="5" x2="422" y2="5" stroke="#b45309" stroke-width="2.8"/>
+    <text x="430" y="9">Pulpe de calcaire</text>
+
+    <line x1="556" y1="5" x2="582" y2="5" stroke="#b45309" stroke-width="2.4" stroke-dasharray="6 3"/>
+    <text x="590" y="9">Recirculation (charge circulante)</text>
+
+    <line x1="802" y1="5" x2="828" y2="5" stroke="#d97706" stroke-width="1.8" stroke-dasharray="3 2"/>
+    <text x="836" y="9">Signal PID (AUTO/MAN)</text>
+  </g>
+</svg>
