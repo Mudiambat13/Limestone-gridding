@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Eye, EyeOff, Moon, Pause, Play, SlidersHorizontal, Sun } from 'lucide-react';
 import { AlarmsView } from './components/AlarmsView';
+import { DocumentationView } from './components/DocumentationView';
 import { FaceplateDrawer } from './components/FaceplateDrawer';
 import { OperationsView } from './components/OperationsView';
 import { PhysicsView } from './components/PhysicsView';
@@ -11,7 +12,7 @@ import { createScenarioState, formatClock } from './simulation/initialState';
 import { seedInitialTrends, stepPlant } from './simulation/physics';
 import { PlantState, ScenarioId, SelectedTagId } from './simulation/types';
 
-type TabId = 'synoptique' | 'physique' | 'tendances' | 'alarmes' | 'exploitation';
+type TabId = 'synoptique' | 'physique' | 'tendances' | 'alarmes' | 'exploitation' | 'documentation';
 
 export default function App() {
   const [tab, setTab] = useState<TabId>('synoptique');
@@ -195,13 +196,14 @@ export default function App() {
           Limestone Grinding
         </button>
 
-        <nav className="flex items-center gap-6 overflow-x-auto" aria-label="Navigation principale">
+        <nav className="flex items-center gap-5 overflow-x-auto" aria-label="Navigation principale">
           {([
             ['synoptique', 'Synoptique'],
             ['physique', 'Physique'],
             ['tendances', 'Tendances'],
             ['alarmes', 'Alarmes'],
             ['exploitation', 'Exploitation'],
+            ['documentation', 'Documentation'],
           ] as Array<[TabId, string]>).map(([id, label]) => (
             <button
               key={id}
@@ -440,6 +442,10 @@ export default function App() {
             onApplyScenario={handleApplyScenario}
             onResetTotals={handleResetTotals}
           />
+        )}
+
+        {tab === 'documentation' && (
+          <DocumentationView state={state} darkMode={darkMode} />
         )}
       </main>
 
